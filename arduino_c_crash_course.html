@@ -1,0 +1,651 @@
+
+<style>
+  h2.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-mono); }
+
+  .course {
+    padding: 1.5rem 0;
+    max-width: 680px;
+  }
+
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .header-icon {
+    width: 44px; height: 44px; border-radius: var(--border-radius-md);
+    background: #1D9E75;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-icon i { color: #E1F5EE; font-size: 22px; }
+
+  .header-text h1 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-mono); }
+  .header-text p { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; }
+
+  .progress-bar-wrap { margin-bottom: 2rem; }
+  .progress-bar-wrap p { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .pbar { height: 4px; background: var(--color-background-secondary); border-radius: 4px; }
+  .pfill { height: 4px; background: #1D9E75; border-radius: 4px; transition: width 0.4s ease; }
+
+  .tab-bar {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .tab {
+    font-size: 12px; font-family: var(--font-mono);
+    padding: 5px 12px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .tab.active {
+    background: #1D9E75; color: #E1F5EE;
+    border-color: #1D9E75;
+  }
+  .tab.done { border-color: #5DCAA5; color: #0F6E56; }
+
+  .lesson-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .lesson-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .lesson-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-mono); }
+  .lesson-badge {
+    font-size: 11px; padding: 3px 8px;
+    border-radius: var(--border-radius-md);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .badge-concept { background: #E6F1FB; color: #185FA5; }
+  .badge-syntax { background: #FAEEDA; color: #854F0B; }
+  .badge-io { background: #EAF3DE; color: #3B6D11; }
+  .badge-control { background: #EEEDFE; color: #534AB7; }
+  .badge-func { background: #FBEAF0; color: #993556; }
+  .badge-hw { background: #FAECE7; color: #993C1D; }
+  .badge-adv { background: #F1EFE8; color: #5F5E5A; }
+
+  .lesson-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 12px; font-family: var(--font-sans); }
+
+  .code-block {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 14px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--color-text-primary);
+    line-height: 1.65;
+    white-space: pre;
+    overflow-x: auto;
+    margin-bottom: 10px;
+  }
+
+  .kw { color: #185FA5; }
+  .cm { color: #888780; font-style: italic; }
+  .fn { color: #0F6E56; }
+  .num { color: #854F0B; }
+  .str { color: #993556; }
+
+  .key-points { margin-top: 10px; }
+  .key-points p { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 5px; font-family: var(--font-sans); }
+  .key-points ul { list-style: none; padding: 0; }
+  .key-points li {
+    font-size: 12px; color: var(--color-text-secondary);
+    padding: 3px 0 3px 16px;
+    position: relative;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  .key-points li::before { content: "→"; position: absolute; left: 0; color: #1D9E75; font-size: 11px; top: 4px; }
+
+  .lesson-footer { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .btn-done {
+    font-size: 12px; padding: 5px 14px;
+    border: 0.5px solid #5DCAA5;
+    border-radius: var(--border-radius-md);
+    background: transparent; color: #0F6E56;
+    cursor: pointer; font-family: var(--font-mono);
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-done:hover { background: #E1F5EE; }
+  .btn-done.marked { background: #1D9E75; color: #E1F5EE; border-color: #1D9E75; }
+
+  .btn-ask {
+    font-size: 12px; padding: 5px 14px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: transparent; color: var(--color-text-secondary);
+    cursor: pointer; font-family: var(--font-mono);
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+    margin-right: 6px;
+  }
+  .btn-ask:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+
+  .quiz-area {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-family: var(--font-sans);
+  }
+  .quiz-area p { font-size: 13px; color: var(--color-text-primary); margin-bottom: 8px; font-weight: 500; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 5px; }
+  .quiz-opt {
+    font-size: 12px; padding: 6px 10px;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    cursor: pointer; text-align: left;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: #5DCAA5; color: var(--color-text-primary); }
+  .quiz-opt.correct { background: #E1F5EE; color: #0F6E56; border-color: #5DCAA5; }
+  .quiz-opt.wrong { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+  .quiz-feedback { font-size: 12px; margin-top: 8px; padding: 6px 10px; border-radius: var(--border-radius-md); }
+  .quiz-feedback.ok { background: #E1F5EE; color: #0F6E56; }
+  .quiz-feedback.bad { background: #FCEBEB; color: #A32D2D; }
+
+  .section-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 0; border-top: 0.5px solid var(--color-border-tertiary);
+    margin-top: 0.5rem;
+  }
+  .nav-btn {
+    font-size: 12px; padding: 6px 14px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: transparent; color: var(--color-text-secondary);
+    cursor: pointer; font-family: var(--font-mono);
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .nav-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: #1D9E75; color: #E1F5EE; border-color: #1D9E75; }
+  .nav-btn.primary:hover { background: #0F6E56; }
+</style>
+
+<h2 class="sr-only">Arduino C programming crash course with interactive lessons, code examples, and quizzes.</h2>
+
+<div class="course" id="app"></div>
+
+<script>
+const sections = [
+  {
+    id: "setup",
+    label: "01 · Setup",
+    lessons: [
+      {
+        title: "Arduino program structure",
+        badge: "concept", badgeClass: "badge-concept",
+        desc: "Every Arduino sketch has two mandatory functions: setup() runs once when the board powers on, and loop() runs continuously forever. This is the backbone of all Arduino programs.",
+        code: `<span class="cm">// Minimal Arduino sketch</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cm">// Runs once — init pins, Serial, etc.</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// Runs forever — your main logic</span>
+}`,
+        points: [
+          "setup() is called once at boot — use it to configure pins and peripherals",
+          "loop() repeats indefinitely — think of it as a while(true) block",
+          "You cannot have a traditional main() — Arduino hides it from you",
+        ],
+        quiz: { q: "When does setup() execute?", opts: ["Every loop cycle","Only once at startup","When a button is pressed","Never automatically"], correct: 1 }
+      },
+      {
+        title: "Serial monitor — your debug window",
+        badge: "io", badgeClass: "badge-io",
+        desc: "Serial communication lets you print debug info back to your computer. It's the Arduino equivalent of printf().",
+        code: `<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.begin(<span class="num">9600</span>); <span class="cm">// baud rate</span>
+  <span class="fn">Serial</span>.println(<span class="str">"Hello, world!"</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">Serial</span>.print(<span class="str">"Count: "</span>);
+  <span class="fn">Serial</span>.println(millis());
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}`,
+        points: [
+          "Serial.begin(9600) must match the baud rate in the Serial Monitor window",
+          "println() adds a newline; print() does not",
+          "millis() returns milliseconds since boot — useful for timing",
+        ],
+        quiz: { q: "What does println() do differently from print()?", opts: ["Prints in color","Adds a newline at the end","Prints to LCD","Sends data over WiFi"], correct: 1 }
+      }
+    ]
+  },
+  {
+    id: "vars",
+    label: "02 · Variables",
+    lessons: [
+      {
+        title: "Data types for microcontrollers",
+        badge: "syntax", badgeClass: "badge-syntax",
+        desc: "Arduino runs on an 8-bit or 32-bit microcontroller with limited RAM. Choosing the right type saves memory and prevents overflow bugs.",
+        code: `<span class="kw">int</span>     ledPin = <span class="num">13</span>;     <span class="cm">// 2 bytes, –32768 to 32767</span>
+<span class="kw">long</span>    bigNum = <span class="num">100000L</span>; <span class="cm">// 4 bytes</span>
+<span class="kw">float</span>   voltage = <span class="num">3.14</span>;  <span class="cm">// 4 bytes, ±3.4×10³⁸</span>
+<span class="kw">bool</span>    isOn = <span class="kw">true</span>;    <span class="cm">// 1 byte</span>
+<span class="kw">char</span>    letter = <span class="str">'A'</span>;   <span class="cm">// 1 byte</span>
+<span class="kw">byte</span>    sensor = <span class="num">0</span>;     <span class="cm">// 0–255, unsigned</span>
+<span class="kw">String</span>  name = <span class="str">"Uno"</span>;  <span class="cm">// heap — use sparingly!</span>`,
+        points: [
+          "int on Uno/Nano is only 16-bit; use long for values over 32767",
+          "float is slow on 8-bit AVR chips — avoid in tight loops",
+          "byte (uint8_t) is ideal for pin values and sensor readings 0–255",
+          "String uses dynamic memory — prefer char arrays on RAM-limited boards",
+        ],
+        quiz: { q: "What is the range of an int on Arduino Uno?", opts: ["0 to 255","0 to 65535","–32768 to 32767","–2B to 2B"], correct: 2 }
+      },
+      {
+        title: "const and #define — constants",
+        badge: "syntax", badgeClass: "badge-syntax",
+        desc: "Magic numbers are bugs waiting to happen. Name your constants — two ways to do it in C.",
+        code: `<span class="cm">// #define — preprocessor, no type, no memory</span>
+<span class="kw">#define</span> LED_PIN   <span class="num">13</span>
+<span class="kw">#define</span> BAUD_RATE <span class="num">9600</span>
+
+<span class="cm">// const — typed, safer, preferred in C++</span>
+<span class="kw">const int</span> BUTTON_PIN = <span class="num">2</span>;
+<span class="kw">const float</span> VREF = <span class="num">5.0</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(LED_PIN, OUTPUT);
+  <span class="fn">Serial</span>.begin(BAUD_RATE);
+}`,
+        points: [
+          "#define is a text substitution — the compiler never sees the name",
+          "const is preferred: it has a type and respects scope",
+          "Convention: UPPER_SNAKE_CASE for constants",
+        ],
+        quiz: { q: "Which keyword creates a typed, scoped constant?", opts: ["#define","const","static","volatile"], correct: 1 }
+      }
+    ]
+  },
+  {
+    id: "io",
+    label: "03 · Digital I/O",
+    lessons: [
+      {
+        title: "pinMode, digitalWrite, digitalRead",
+        badge: "hw", badgeClass: "badge-hw",
+        desc: "These three functions are the bread and butter of Arduino hardware control. Every LED blink, button press, and relay switch uses them.",
+        code: `<span class="kw">const int</span> LED = <span class="num">13</span>;
+<span class="kw">const int</span> BTN = <span class="num">2</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(LED, OUTPUT);   <span class="cm">// drive current</span>
+  <span class="fn">pinMode</span>(BTN, INPUT_PULLUP); <span class="cm">// internal pull-up</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">bool</span> pressed = (<span class="fn">digitalRead</span>(BTN) == LOW);
+  <span class="fn">digitalWrite</span>(LED, pressed ? HIGH : LOW);
+}`,
+        points: [
+          "INPUT_PULLUP enables the internal ~20kΩ pull-up resistor — pin reads HIGH when open, LOW when pressed to GND",
+          "digitalWrite(pin, HIGH) outputs 5V; LOW outputs 0V",
+          "With INPUT_PULLUP, logic is inverted: LOW = pressed, HIGH = released",
+        ],
+        quiz: { q: "With INPUT_PULLUP, what does digitalRead return when the button connects the pin to GND?", opts: ["HIGH","LOW","1023","−1"], correct: 1 }
+      },
+      {
+        title: "analogRead and analogWrite (PWM)",
+        badge: "hw", badgeClass: "badge-hw",
+        desc: "Read analog voltages (e.g. potentiometers, sensors) and output simulated analog signals via PWM.",
+        code: `<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cm">// No pinMode needed for analog input</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">int</span> raw = <span class="fn">analogRead</span>(A0);  <span class="cm">// 0–1023</span>
+  <span class="kw">int</span> brightness = <span class="fn">map</span>(raw, <span class="num">0</span>, <span class="num">1023</span>, <span class="num">0</span>, <span class="num">255</span>);
+  <span class="fn">analogWrite</span>(<span class="num">9</span>, brightness); <span class="cm">// PWM pin ~</span>
+  <span class="fn">delay</span>(<span class="num">10</span>);
+}`,
+        points: [
+          "analogRead returns 0–1023 (10-bit ADC), representing 0–5V",
+          "map(val, inLow, inHigh, outLow, outHigh) rescales a value",
+          "analogWrite outputs PWM (0–255); only works on pins marked ~ on the board",
+          "PWM is not true analog — it's a square wave with variable duty cycle",
+        ],
+        quiz: { q: "What range does analogRead() return on Uno?", opts: ["0–255","0–512","0–1023","0–4095"], correct: 2 }
+      }
+    ]
+  },
+  {
+    id: "control",
+    label: "04 · Control Flow",
+    lessons: [
+      {
+        title: "if / else / switch",
+        badge: "control", badgeClass: "badge-control",
+        desc: "Decisions branch your program's execution. Use if for ranges and conditions, switch for discrete states.",
+        code: `<span class="kw">int</span> temp = <span class="fn">analogRead</span>(A0);
+
+<span class="kw">if</span> (temp > <span class="num">800</span>) {
+  <span class="fn">Serial</span>.println(<span class="str">"HOT!"</span>);
+} <span class="kw">else if</span> (temp > <span class="num">500</span>) {
+  <span class="fn">Serial</span>.println(<span class="str">"Warm"</span>);
+} <span class="kw">else</span> {
+  <span class="fn">Serial</span>.println(<span class="str">"Cool"</span>);
+}
+
+<span class="kw">byte</span> mode = <span class="num">1</span>;
+<span class="kw">switch</span> (mode) {
+  <span class="kw">case</span> <span class="num">0</span>: <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);  <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="num">1</span>: <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH); <span class="kw">break</span>;
+  <span class="kw">default</span>: <span class="kw">break</span>;
+}`,
+        points: [
+          "Always use break in switch cases to avoid fall-through",
+          "== is equality check; = is assignment — easy bug to make",
+          "&& is AND, || is OR, ! is NOT for compound conditions",
+        ],
+        quiz: { q: "What happens if you omit 'break' in a switch case?", opts: ["Compile error","Execution falls through to next case","Returns 0","Infinite loop"], correct: 1 }
+      },
+      {
+        title: "for / while loops",
+        badge: "control", badgeClass: "badge-control",
+        desc: "Loops let you repeat actions — blink N times, scan an array, or wait for a condition.",
+        code: `<span class="cm">// Blink LED 5 times</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH); <span class="fn">delay</span>(<span class="num">200</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);  <span class="fn">delay</span>(<span class="num">200</span>);
+}
+
+<span class="cm">// Wait until button pressed</span>
+<span class="kw">while</span> (<span class="fn">digitalRead</span>(<span class="num">2</span>) == HIGH) {
+  <span class="cm">// spin-wait (blocking)</span>
+}
+
+<span class="cm">// Non-blocking timing with millis()</span>
+<span class="kw">unsigned long</span> prev = <span class="num">0</span>;
+<span class="kw">if</span> (millis() - prev >= <span class="num">1000</span>) {
+  prev = millis(); <span class="cm">// do something every 1s</span>
+}`,
+        points: [
+          "delay() blocks all execution — nothing else runs during a delay",
+          "Use millis() for non-blocking timing — keeps loop() responsive",
+          "unsigned long for millis() — it overflows after ~49 days if you use int",
+        ],
+        quiz: { q: "Why is millis() preferred over delay() for timing?", opts: ["It's more accurate","It doesn't block other code","It uses less memory","It works on more pins"], correct: 1 }
+      }
+    ]
+  },
+  {
+    id: "funcs",
+    label: "05 · Functions",
+    lessons: [
+      {
+        title: "Defining and calling functions",
+        badge: "func", badgeClass: "badge-func",
+        desc: "Break your code into reusable named blocks. Functions make sketches readable and maintainable.",
+        code: `<span class="cm">// Function declaration (prototype)</span>
+<span class="kw">void</span> <span class="fn">blinkN</span>(<span class="kw">int</span> pin, <span class="kw">int</span> times, <span class="kw">int</span> ms);
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+  <span class="fn">blinkN</span>(<span class="num">13</span>, <span class="num">3</span>, <span class="num">300</span>); <span class="cm">// call it</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {}
+
+<span class="kw">void</span> <span class="fn">blinkN</span>(<span class="kw">int</span> pin, <span class="kw">int</span> times, <span class="kw">int</span> ms) {
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < times; i++) {
+    <span class="fn">digitalWrite</span>(pin, HIGH); <span class="fn">delay</span>(ms);
+    <span class="fn">digitalWrite</span>(pin, LOW);  <span class="fn">delay</span>(ms);
+  }
+}
+
+<span class="kw">float</span> <span class="fn">toVolts</span>(<span class="kw">int</span> raw) {
+  <span class="kw">return</span> raw * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+}`,
+        points: [
+          "void means the function returns nothing; otherwise specify the type",
+          "Parameters are local copies — changes don't affect the original variable",
+          "A prototype (declaration) lets you define the function after setup/loop",
+        ],
+        quiz: { q: "What return type should you use for a function that returns nothing?", opts: ["null","int","void","empty"], correct: 2 }
+      },
+      {
+        title: "Arrays and passing data",
+        badge: "func", badgeClass: "badge-func",
+        desc: "Arrays store multiple values of the same type. Essential for managing multiple LEDs, sensor readings, or states.",
+        code: `<span class="kw">int</span> leds[] = {<span class="num">3</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">9</span>, <span class="num">10</span>};
+<span class="kw">int</span> count = <span class="kw">sizeof</span>(leds) / <span class="kw">sizeof</span>(leds[<span class="num">0</span>]);
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < count; i++)
+    <span class="fn">pinMode</span>(leds[i], OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < count; i++) {
+    <span class="fn">digitalWrite</span>(leds[i], HIGH);
+    <span class="fn">delay</span>(<span class="num">100</span>);
+    <span class="fn">digitalWrite</span>(leds[i], LOW);
+  }
+}`,
+        points: [
+          "Arrays are zero-indexed — leds[0] is the first element",
+          "sizeof(arr)/sizeof(arr[0]) gives you the element count safely",
+          "Arrays decay to pointers when passed to functions — no bounds checking",
+        ],
+        quiz: { q: "What index accesses the first element of an array?", opts: ["1","0","-1","first"], correct: 1 }
+      }
+    ]
+  },
+  {
+    id: "adv",
+    label: "06 · Advanced",
+    lessons: [
+      {
+        title: "Interrupts — react instantly to events",
+        badge: "adv", badgeClass: "badge-adv",
+        desc: "Hardware interrupts pause loop() instantly when a pin changes state — critical for precise timing or fast event detection.",
+        code: `<span class="kw">volatile bool</span> triggered = <span class="kw">false</span>;
+
+<span class="kw">void</span> <span class="fn">onPulse</span>() {     <span class="cm">// ISR — keep it SHORT</span>
+  triggered = <span class="kw">true</span>;
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">attachInterrupt</span>(
+    <span class="fn">digitalPinToInterrupt</span>(<span class="num">2</span>),
+    onPulse,
+    RISING                  <span class="cm">// FALLING, CHANGE, LOW</span>
+  );
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (triggered) {
+    triggered = <span class="kw">false</span>;
+    <span class="fn">Serial</span>.println(<span class="str">"Pulse!"</span>);
+  }
+}`,
+        points: [
+          "volatile tells the compiler the variable can change outside normal flow",
+          "ISR (Interrupt Service Routine) must be fast — no delay(), no Serial",
+          "On Uno, only pins 2 and 3 support external interrupts",
+          "digitalPinToInterrupt() converts a pin number to interrupt number",
+        ],
+        quiz: { q: "Why must ISRs (interrupt handlers) be kept very short?", opts: ["They use more RAM","They block other interrupts and delay() during execution","They can't access variables","The compiler requires it"], correct: 1 }
+      },
+      {
+        title: "Libraries — I2C, SPI & more",
+        badge: "adv", badgeClass: "badge-adv",
+        desc: "Arduino's library ecosystem handles sensors, displays, motors and more. Here's the pattern you'll see everywhere.",
+        code: `<span class="cm">// Example: I2C LCD with LiquidCrystal_I2C</span>
+<span class="kw">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;LiquidCrystal_I2C.h&gt;</span>
+
+LiquidCrystal_I2C lcd(<span class="num">0x27</span>, <span class="num">16</span>, <span class="num">2</span>);
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  lcd.init();
+  lcd.backlight();
+  lcd.print(<span class="str">"Hello Arduino!"</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  lcd.setCursor(<span class="num">0</span>, <span class="num">1</span>);
+  lcd.print(millis() / <span class="num">1000</span>);
+  lcd.print(<span class="str">"s"</span>);
+}`,
+        points: [
+          "Install libraries via Sketch → Include Library → Manage Libraries",
+          "Wire.h is the I2C library — most sensors and displays use I2C (SDA/SCL pins)",
+          "SPI.h is for high-speed peripherals (SD cards, some displays)",
+          "Check the library's example sketches first — they're your best starting point",
+        ],
+        quiz: { q: "Where do you install Arduino libraries from?", opts: ["GitHub only","The IDE Library Manager","Command line only","Manually in C:/ folder"], correct: 1 }
+      }
+    ]
+  }
+];
+
+const done = {};
+let activeSec = 0;
+
+function getProgress() {
+  let total = 0, comp = 0;
+  sections.forEach(s => s.lessons.forEach((l, li) => { total++; if (done[s.id+li]) comp++; }));
+  return { total, comp, pct: Math.round(comp/total*100) };
+}
+
+function renderLesson(sec, li) {
+  const lesson = sec.lessons[li];
+  const key = sec.id + li;
+  const isDone = !!done[key];
+  return `
+<div class="lesson-card" id="lc-${key}">
+  <div class="lesson-header">
+    <span class="lesson-title">${lesson.title}</span>
+    <span class="lesson-badge ${lesson.badgeClass}">${lesson.badge}</span>
+  </div>
+  <p class="lesson-desc">${lesson.desc}</p>
+  <div class="code-block">${lesson.code}</div>
+  <div class="key-points">
+    <p>Key takeaways</p>
+    <ul>${lesson.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+  </div>
+  <div class="quiz-area" id="quiz-${key}">
+    <p>Quick check: ${lesson.quiz.q}</p>
+    <div class="quiz-opts">
+      ${lesson.quiz.opts.map((o,oi)=>`<button class="quiz-opt" onclick="answerQuiz('${key}',${oi},${lesson.quiz.correct})">${o}</button>`).join('')}
+    </div>
+    <div id="qfb-${key}" style="display:none" class="quiz-feedback"></div>
+  </div>
+  <div class="lesson-footer">
+    <button class="btn-ask" onclick="sendPrompt('Can you give me a deeper explanation of: ${lesson.title.replace(/'/g,"\\'")}?')"><i class="ti ti-external-link" aria-hidden="true"></i> Ask Claude ↗</button>
+    <button class="btn-done ${isDone?'marked':''}" id="done-${key}" onclick="markDone('${key}')">
+      <i class="ti ti-${isDone?'check':'circle-check'}" aria-hidden="true"></i> ${isDone?'Completed':'Mark done'}
+    </button>
+  </div>
+</div>`;
+}
+
+function answerQuiz(key, chosen, correct) {
+  const opts = document.querySelectorAll(`#quiz-${key} .quiz-opt`);
+  opts.forEach((o,i) => {
+    o.disabled = true;
+    if (i === correct) o.classList.add('correct');
+    else if (i === chosen) o.classList.add('wrong');
+  });
+  const fb = document.getElementById(`qfb-${key}`);
+  fb.style.display = 'block';
+  if (chosen === correct) {
+    fb.className = 'quiz-feedback ok';
+    fb.textContent = '✓ Correct!';
+    markDone(key);
+  } else {
+    fb.className = 'quiz-feedback bad';
+    fb.textContent = `✗ Not quite — the answer is: ${document.querySelectorAll(`#quiz-${key} .quiz-opt`)[correct].textContent}`;
+  }
+}
+
+function markDone(key) {
+  done[key] = true;
+  const btn = document.getElementById(`done-${key}`);
+  if (btn) { btn.className = 'btn-done marked'; btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Completed'; }
+  updateProgress();
+}
+
+function updateProgress() {
+  const {comp, total, pct} = getProgress();
+  document.getElementById('prog-text').textContent = `${comp} / ${total} lessons completed`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  sections.forEach((s,si) => {
+    const allDone = s.lessons.every((_,li) => done[s.id+li]);
+    const tab = document.getElementById('tab-'+si);
+    if (tab) {
+      if (allDone) tab.classList.add('done'); else tab.classList.remove('done');
+    }
+  });
+}
+
+function renderSection(si) {
+  activeSec = si;
+  const sec = sections[si];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===si));
+  const body = document.getElementById('lesson-body');
+  body.innerHTML = sec.lessons.map((_,li) => renderLesson(sec, li)).join('');
+  document.getElementById('nav-prev').disabled = si === 0;
+  document.getElementById('nav-next').disabled = si === sections.length - 1;
+  document.getElementById('nav-next').textContent = si === sections.length-1 ? '🎉 Done!' : 'Next section →';
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+<div class="header">
+  <div class="header-icon"><i class="ti ti-cpu" aria-hidden="true"></i></div>
+  <div class="header-text">
+    <h1>C for Arduino — Crash Course</h1>
+    <p>6 sections · 12 lessons · interactive quizzes</p>
+  </div>
+</div>
+<div class="progress-bar-wrap">
+  <p id="prog-text">0 / 12 lessons completed</p>
+  <div class="pbar"><div class="pfill" id="prog-fill" style="width:0%"></div></div>
+</div>
+<div class="tab-bar">
+  ${sections.map((s,i)=>`<button class="tab ${i===0?'active':''}" id="tab-${i}" onclick="renderSection(${i})">${s.label}</button>`).join('')}
+</div>
+<div id="lesson-body"></div>
+<div class="section-nav">
+  <button class="nav-btn" id="nav-prev" onclick="renderSection(activeSec-1)" disabled><i class="ti ti-arrow-left" aria-hidden="true"></i> Previous</button>
+  <button class="nav-btn primary" id="nav-next" onclick="activeSec < ${sections.length-1} ? renderSection(activeSec+1) : sendPrompt('I finished the Arduino C crash course! What project should I build first?')">Next section →</button>
+</div>`;
+  renderSection(0);
+}
+
+render();
+</script>
